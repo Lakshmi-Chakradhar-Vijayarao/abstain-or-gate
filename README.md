@@ -2,7 +2,7 @@
 
 **Is it better to train abstention into a model, gate it at runtime, or both?**
 
-Nine arms on one support-docs QA task (the NATS documentation, through [gatedrag](../gated-llm-service)'s retrieval, prompt and verifier):
+Nine arms on one support-docs QA task (the NATS documentation, through [gatedrag](https://github.com/Lakshmi-Chakradhar-Vijayarao/gatedrag-release)'s retrieval, prompt and verifier):
 
 | # | Arm | Purpose |
 |---|---|---|
