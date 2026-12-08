@@ -14,3 +14,7 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check src tests scripts && mypy src
       - run: pytest -q          # unit tests need no model and no gatedrag install
+      - run: |
+          abstaingate report examples/trained.jsonl
+          abstaingate threshold examples/trained.jsonl
+          abstaingate compare examples/trained.jsonl examples/gated.jsonl

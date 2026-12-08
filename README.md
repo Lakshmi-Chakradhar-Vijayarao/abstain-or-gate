@@ -1,5 +1,70 @@
 # abstain-or-gate
 
+**Should you train abstention into your model, gate it at runtime, or both?**
+
+Measure on your own data, get a verdict with a 95% CI.
+
+## Standalone tool (v0.2.0)
+
+```bash
+pip install abstaingate
+```
+
+Each row in your evaluation files needs five fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `item` | str | unique question id |
+| `cluster` | str | source document (bootstrap resamples at this level) |
+| `answered` | bool | did the model answer (not abstain)? |
+| `correct` | float | 1.0 if correct, 0.0 if wrong |
+| `conf` | float | confidence score (gatedrag support, log-prob, or constant) |
+| `answerable` | bool | does a correct non-abstain answer exist? (default true) |
+
+```python
+from abstaingate import load_rows, compare
+
+trained = load_rows("trained.jsonl")   # your fine-tuned model's outputs
+gated   = load_rows("gated.jsonl")     # your base model with a runtime gate
+
+result = compare(trained, trained, gated, gated)
+print(result.verdict)   # "A" | "B" | "no detectable difference"
+print(f"diff={result.diff:+.4f}, 95% CI {result.ci}")
+```
+
+Pass separate dev files for the equal-coverage comparison (less rigorous otherwise):
+
+```python
+result = compare(
+    dev_trained, test_trained,
+    dev_gated,   test_gated,
+    n_boot=2000,
+)
+```
+
+**CLI:**
+
+```bash
+# Inspect one arm
+abstaingate report trained.jsonl
+
+# Find the optimal gate threshold (open-loop dev rows only)
+abstaingate threshold dev_base.jsonl --c-wrong 4 --c-abstain 1
+
+# Compare; exit 1 if training didn't significantly beat the gate (for CI)
+abstaingate compare trained.jsonl gated.jsonl --require-win A
+```
+
+Try it on the included synthetic example:
+
+```bash
+abstaingate compare examples/trained.jsonl examples/gated.jsonl
+```
+
+---
+
+## Research benchmark
+
 **Is it better to train abstention into a model, gate it at runtime, or both?**
 
 Nine arms on one support-docs QA task (the NATS documentation, through [gatedrag](https://github.com/Lakshmi-Chakradhar-Vijayarao/gatedrag-release)'s retrieval, prompt and verifier):
